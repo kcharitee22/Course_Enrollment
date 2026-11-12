@@ -1,0 +1,136 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+html,
+body,
+#root {
+  @apply min-h-full;
+}
+
+body {
+  @apply m-0 bg-slate-50;
+}
+
+html.dark body,
+html.dark #root {
+  @apply bg-slate-950 text-slate-200;
+}
+
+html.dark .bg-white {
+  @apply bg-slate-900;
+}
+
+html.dark .bg-slate-50 {
+  @apply bg-slate-950;
+}
+
+html.dark .bg-slate-100 {
+  @apply bg-slate-900;
+}
+
+html.dark .bg-slate-200 {
+  @apply bg-slate-800;
+}
+
+html.dark .bg-slate-300 {
+  @apply bg-slate-700;
+}
+
+html.dark .bg-orange-50,
+html.dark .bg-yellow-100 {
+  @apply bg-orange-950;
+}
+
+html.dark .bg-green-50,
+html.dark .bg-green-100 {
+  @apply bg-green-950;
+}
+
+html.dark .bg-red-50,
+html.dark .bg-red-100 {
+  @apply bg-red-950;
+}
+
+html.dark .bg-blue-100 {
+  @apply bg-blue-950;
+}
+
+html.dark .text-slate-900,
+html.dark .text-slate-800,
+html.dark .text-slate-700 {
+  @apply text-slate-200;
+}
+
+html.dark .text-slate-600,
+html.dark .text-slate-500,
+html.dark .text-slate-400 {
+  @apply text-slate-400;
+}
+
+html.dark .text-slate-300 {
+  @apply text-slate-300;
+}
+
+html.dark .text-orange-500,
+html.dark .text-orange-600,
+html.dark .text-orange-700 {
+  @apply text-orange-400;
+}
+
+html.dark .text-green-700,
+html.dark .text-green-800 {
+  @apply text-green-300;
+}
+
+html.dark .text-red-600,
+html.dark .text-red-700,
+html.dark .text-red-800 {
+  @apply text-red-300;
+}
+
+html.dark .text-blue-600,
+html.dark .text-blue-700,
+html.dark .text-blue-800 {
+  @apply text-blue-300;
+}
+
+html.dark .text-yellow-700 {
+  @apply text-yellow-300;
+}
+
+html.dark .text-orange-800 {
+  @apply text-orange-200;
+}
+
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-300 {
+  @apply border-slate-700;
+}
+
+html.dark .border-orange-200 {
+  @apply border-orange-800;
+}
+
+html.dark .border-green-200 {
+  @apply border-green-800;
+}
+
+html.dark .border-red-200 {
+  @apply border-red-800;
+}
+
+html.dark .border-blue-100 {
+  @apply border-blue-800;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  @apply border-slate-600 bg-slate-950 text-slate-200;
+}
+
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  @apply text-slate-400;
+}
