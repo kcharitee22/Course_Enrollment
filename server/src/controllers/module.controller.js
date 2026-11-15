@@ -1,6 +1,9 @@
 import mongoose from "mongoose";
 import Module from "../models/Module.js";
 import Course from "../models/Course.js";
+import Enrollment from "../models/Enrollment.js";
+import Lesson from "../models/Lesson.js";
+import Progress from "../models/Progress.js";
 
 const validId = (id) => mongoose.isValidObjectId(id);
 
@@ -104,6 +107,20 @@ export const getCourseModules = async (req, res) => {
       return res.status(404).json({
         message: "Course not found.",
       });
+    }
+
+    if (req.user.role === "student") {
+      const enrollment = await Enrollment.findOne({
+        student: req.user._id,
+        course: courseId,
+        status: { $in: ["active", "completed"] },
+      }).select("_id");
+
+      if (!enrollment) {
+        return res.status(403).json({
+          message: "Enroll in this course to access its modules.",
+        });
+      }
     }
 
     const filter = { course: courseId };
@@ -234,8 +251,8 @@ export const updateModule = async (req, res) => {
 };
 
 
-// ======================== ARCHIVE MODULE ==================
-export const archiveModule = async (req, res) => {
+// ======================== DELETE MODULE ==================
+export const deleteModule = async (req, res) => {
   try {
     const { moduleId } = req.params;
 
@@ -245,27 +262,35 @@ export const archiveModule = async (req, res) => {
       });
     }
 
-    const updatedModule = await Module.findByIdAndUpdate(
-      moduleId,
-      { status: "archived" },
-      { new: true, runValidators: true }
-    );
+    const module = await Module.findById(moduleId).select("_id");
 
-    if (!updatedModule) {
+    if (!module) {
       return res.status(404).json({
         message: "Module not found.",
       });
     }
 
+    const lessons = await Lesson.find({ module: moduleId }).select("_id");
+    const lessonIds = lessons.map((lesson) => lesson._id);
+
+    await Progress.deleteMany({
+      $or: [
+        { module: moduleId },
+        { lesson: { $in: lessonIds } },
+      ],
+    });
+    await Lesson.deleteMany({ module: moduleId });
+    await Module.deleteOne({ _id: moduleId });
+
     return res.status(200).json({
-      message: "Module archived successfully.",
-      module: updatedModule,
+      message:
+        "Module, its lessons, and related student progress deleted successfully.",
     });
   } catch (error) {
-    console.error("Archive module error:", error);
+    console.error("Delete module error:", error);
 
     return res.status(500).json({
-      message: "Unable to archive module.",
+      message: "Unable to delete module and its related data.",
     });
   }
 };

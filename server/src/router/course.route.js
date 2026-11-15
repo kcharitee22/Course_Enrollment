@@ -5,7 +5,7 @@ import {
   getCourses,
   getCourseById,
   updateCourse,
-  archiveCourse,
+  deleteCourse,
 } from "../controllers/course.controller.js";
 
 import {
@@ -22,6 +22,6 @@ courseRouter.get("/:id", protect, getCourseById);
 // Only admins can manage courses.
 courseRouter.post("/", protect, adminOnly, createCourse);
 courseRouter.patch("/:id", protect, adminOnly, updateCourse);
-courseRouter.delete("/:id", protect, adminOnly, archiveCourse);
+courseRouter.delete("/:id", protect, adminOnly, deleteCourse);
 
 export default courseRouter;

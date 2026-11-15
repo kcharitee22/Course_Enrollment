@@ -4,7 +4,7 @@ import {
   createLesson,
   getModuleLessons,
   updateLesson,
-  archiveLesson,
+  deleteLesson,
 } from "../controllers/lesson.controller.js";
 
 import { protect, adminOnly } from "../middleware/auth.middleware.js";
@@ -22,6 +22,6 @@ lessonRouter.get("/modules/:moduleId/lessons", protect, getModuleLessons);
 
 lessonRouter.patch("/:lessonId", protect, adminOnly, updateLesson);
 
-lessonRouter.delete("/:lessonId", protect, adminOnly, archiveLesson);
+lessonRouter.delete("/:lessonId", protect, adminOnly, deleteLesson);
 
 export default lessonRouter;

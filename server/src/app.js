@@ -7,14 +7,16 @@ import authRouter from "./router/auth.route.js";
 import courseRouter from "./router/course.route.js";
 import lessonRouter from "./router/lesson.route.js";
 import moduleRouter from "./router/module.route.js";
+import studentRouter from "./router/student.route.js";
 import enrollmentRouter from "./router/enrollment.route.js";
 import progressRouter from "./router/progress.route.js"
+import publicRouter from "./router/public.route.js";
 const app = express();
 
 // Allow requests from our React frontend
 app.use(
   cors({
-    origin: "http://localhost:5000",
+    origin: "http://localhost:5500",
     credentials: true,
   }),
 );
@@ -52,5 +54,7 @@ app.use("/api/modules",moduleRouter);
 app.use("/api/lessons",lessonRouter);
 app.use("/api/enrollments",enrollmentRouter);
 app.use("/api/progress", progressRouter);
+app.use("/api/students", studentRouter);
+app.use("/api/public", publicRouter);
 
 export default app;

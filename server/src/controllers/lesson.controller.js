@@ -1,6 +1,8 @@
 import mongoose from "mongoose";
 import Lesson from "../models/Lesson.js";
 import Module from "../models/Module.js";
+import Enrollment from "../models/Enrollment.js";
+import Progress from "../models/Progress.js";
 
 const validId = (id) => mongoose.isValidObjectId(id);
 
@@ -167,6 +169,20 @@ export const getModuleLessons = async (req, res) => {
       });
     }
 
+    if (req.user.role === "student") {
+      const enrollment = await Enrollment.findOne({
+        student: req.user._id,
+        course: parentModule.course._id,
+        status: { $in: ["active", "completed"] },
+      }).select("_id");
+
+      if (!enrollment) {
+        return res.status(403).json({
+          message: "Enroll in this course to access its lessons.",
+        });
+      }
+    }
+
     const filter = { module: moduleId };
 
     if (req.user.role !== "admin") {
@@ -312,8 +328,8 @@ export const updateLesson = async (req, res) => {
 };
 
 
-//  ======================= ARCHIVE LESSON =====================
-export const archiveLesson = async (req, res) => {
+//  ======================= DELETE LESSON =====================
+export const deleteLesson = async (req, res) => {
   try {
     const { lessonId } = req.params;
 
@@ -323,27 +339,25 @@ export const archiveLesson = async (req, res) => {
       });
     }
 
-    const updatedLesson = await Lesson.findByIdAndUpdate(
-      lessonId,
-      { status: "archived" },
-      { new: true, runValidators: true }
-    );
+    const lesson = await Lesson.findById(lessonId).select("_id");
 
-    if (!updatedLesson) {
+    if (!lesson) {
       return res.status(404).json({
         message: "Lesson not found.",
       });
     }
 
+    await Progress.deleteMany({ lesson: lessonId });
+    await Lesson.deleteOne({ _id: lessonId });
+
     return res.status(200).json({
-      message: "Lesson archived successfully.",
-      lesson: updatedLesson,
+      message: "Lesson and its student progress deleted successfully.",
     });
   } catch (error) {
-    console.error("Archive lesson error:", error);
+    console.error("Delete lesson error:", error);
 
     return res.status(500).json({
-      message: "Unable to archive lesson.",
+      message: "Unable to delete lesson and its student progress.",
     });
   }
 };

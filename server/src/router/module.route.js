@@ -4,7 +4,7 @@ import {
   createModule,
   getCourseModules,
   updateModule,
-  archiveModule,
+  deleteModule,
 } from "../controllers/module.controller.js";
 
 import { protect, adminOnly } from "../middleware/auth.middleware.js";
@@ -22,6 +22,6 @@ moduleRouter.get("/courses/:courseId/modules", protect, getCourseModules);
 
 moduleRouter.patch("/:moduleId", protect, adminOnly, updateModule);
 
-moduleRouter.delete("/:moduleId", protect, adminOnly, archiveModule);
+moduleRouter.delete("/:moduleId", protect, adminOnly, deleteModule);
 
 export default moduleRouter;

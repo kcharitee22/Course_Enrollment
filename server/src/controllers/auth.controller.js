@@ -1,5 +1,6 @@
 import bcrypt from "bcryptjs";
 import User from "../models/User.js";
+import DeletedStudent from "../models/DeletedStudent.js";
 import { validateRegistration , validateLogin} from "../validator/auth.validate.js";
 
 export const registerUser = async (req, res) => {
@@ -44,6 +45,8 @@ export const registerUser = async (req, res) => {
       email: normalizedEmail,
       password: hashedPassword,
     });
+
+    await DeletedStudent.deleteOne({ email: normalizedEmail });
 
     // 6. Return the successful response
     return res.status(201).json({
@@ -93,6 +96,18 @@ export const loginUser = async (req, res, next) => {
 
     // 3. Normalize email
     const normalizedEmail = email.trim().toLowerCase();
+
+    const deletedStudent = await DeletedStudent.findOne({
+      email: normalizedEmail,
+    });
+
+    if (deletedStudent) {
+      return res.status(403).json({
+        code: "ACCOUNT_DELETED",
+        message:
+          "An administrator deleted the account associated with this email. Please create a new account to continue.",
+      });
+    }
 
     // 4. Find the user in MongoDB
     const user = await User.findOne({
@@ -205,6 +220,42 @@ export const getCurrentUser = async (req, res) => {
 
     return res.status(500).json({
       message: "Unable to retrieve user information.",
+    });
+  }
+};
+
+// ================= GET ALL STUDENTS (ADMIN) =================
+
+export const getAllStudents = async (req, res) => {
+  try {
+    const search = req.query.search?.trim() || "";
+
+    const filter = {
+      role: "student",
+    };
+
+    // Optional search by student name or email
+    if (search) {
+      filter.$or = [
+        { name: { $regex: search, $options: "i" } },
+        { email: { $regex: search, $options: "i" } },
+      ];
+    }
+
+    const students = await User.find(filter)
+      .select("-password")
+      .sort({ createdAt: -1 });
+
+    return res.status(200).json({
+      message: "Students retrieved successfully.",
+      count: students.length,
+      students,
+    });
+  } catch (error) {
+    console.error("Get students error:", error);
+
+    return res.status(500).json({
+      message: "Unable to retrieve students.",
     });
   }
 };

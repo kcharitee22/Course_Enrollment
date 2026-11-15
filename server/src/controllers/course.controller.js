@@ -1,5 +1,9 @@
 import mongoose from "mongoose";
 import Course from "../models/Course.js";
+import Enrollment from "../models/Enrollment.js";
+import Lesson from "../models/Lesson.js";
+import Module from "../models/Module.js";
+import Progress from "../models/Progress.js";
 import { validateCourse } from "../validator/course.validator.js";
 
 //======================= CREATE COURSE ===================
@@ -235,8 +239,8 @@ export const updateCourse = async (req, res) => {
 };
 
 
-// ===========================  ARCHIVE COURSE (SOFT DELETE) ==================
-export const archiveCourse = async (req, res) => {
+//===========================  DELETE COURSE ==================
+export const deleteCourse = async (req, res) => {
   try {
     const { id } = req.params;
 
@@ -246,14 +250,7 @@ export const archiveCourse = async (req, res) => {
       });
     }
 
-    const course = await Course.findByIdAndUpdate(
-      id,
-      { status: "archived" },
-      {
-        new: true,
-        runValidators: true,
-      }
-    );
+    const course = await Course.findById(id).select("_id");
 
     if (!course) {
       return res.status(404).json({
@@ -261,15 +258,40 @@ export const archiveCourse = async (req, res) => {
       });
     }
 
+    const modules = await Module.find({ course: id }).select("_id");
+    const moduleIds = modules.map((module) => module._id);
+    const lessons = await Lesson.find({
+      module: { $in: moduleIds },
+    }).select("_id");
+    const lessonIds = lessons.map((lesson) => lesson._id);
+
+    await Progress.deleteMany({
+      $or: [
+        { course: id },
+        { module: { $in: moduleIds } },
+        { lesson: { $in: lessonIds } },
+      ],
+    });
+    await Enrollment.deleteMany({ course: id });
+    await Lesson.deleteMany({ module: { $in: moduleIds } });
+    await Module.deleteMany({ course: id });
+
+    const deletion = await Course.deleteOne({ _id: id });
+
+    if (deletion.deletedCount !== 1) {
+      return res.status(404).json({
+        message: "Course not found.",
+      });
+    }
+
     return res.status(200).json({
-      message: "Course archived successfully.",
-      course,
+      message: "Course and all related data deleted successfully.",
     });
   } catch (error) {
-    console.error("Archive course error:", error);
+    console.error("Delete course error:", error);
 
     return res.status(500).json({
-      message: "Unable to archive course.",
+      message: "Unable to delete course and its related data.",
     });
   }
 };
