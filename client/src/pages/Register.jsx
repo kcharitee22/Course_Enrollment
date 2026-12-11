@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/useAuth";
 import api from "../api/axios";
 
 const Register = () => {
@@ -83,7 +84,12 @@ const Register = () => {
 
   return (
     <div className="flex h-dvh items-center justify-center overflow-hidden bg-slate-100 p-3 sm:p-5">
-      <div className="grid h-full max-h-[46rem] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-xl md:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="grid h-full max-h-[46rem] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-2xl shadow-slate-900/10 md:grid-cols-2"
+      >
 
         {/* LEFT SECTION */}
         <div className="hidden flex-col justify-between bg-[#17243B] p-8 text-white md:flex md:p-10">
@@ -280,7 +286,7 @@ const Register = () => {
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

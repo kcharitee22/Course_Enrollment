@@ -37,7 +37,7 @@ export const createCourse = async (req, res) => {
       concepts: concepts?.map((concept) => concept.trim()) ?? [],
       instructor: instructor?.trim() ?? "",
       capacity: capacity === undefined ? 30 : Number(capacity),
-      status: status ?? "draft",
+      status: status ?? "published",
 
       // Always use the authenticated admin's ID.
       createdBy: req.user._id,

@@ -55,11 +55,6 @@ const LessonManagement = () => {
 
   // 2. Load modules when course changes
   useEffect(() => {
-    setModules([]);
-    setSelectedModule("");
-    setLessons([]);
-    resetForm();
-
     if (!selectedCourse) return;
 
     const fetchModules = async () => {
@@ -92,9 +87,6 @@ const LessonManagement = () => {
 
   // 3. Load lessons when module changes
   useEffect(() => {
-    setLessons([]);
-    resetForm();
-
     if (!selectedModule) return;
 
     const fetchLessons = async () => {
@@ -298,7 +290,23 @@ const LessonManagement = () => {
 
             <select
               value={selectedCourse}
-              onChange={(e) => setSelectedCourse(e.target.value)}
+              onChange={(e) => {
+                setSelectedCourse(e.target.value);
+                setModules([]);
+                setSelectedModule("");
+                setLessons([]);
+                setEditingLesson(null);
+                setForm({
+                  title: "",
+                  content: "",
+                  videoUrl: "",
+                  order: 1,
+                  durationMinutes: 10,
+                  status: "published",
+                });
+                setError("");
+                setSuccess("");
+              }}
               disabled={loadingCourses}
               className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
             >
@@ -319,7 +327,21 @@ const LessonManagement = () => {
 
             <select
               value={selectedModule}
-              onChange={(e) => setSelectedModule(e.target.value)}
+              onChange={(e) => {
+                setSelectedModule(e.target.value);
+                setLessons([]);
+                setEditingLesson(null);
+                setForm({
+                  title: "",
+                  content: "",
+                  videoUrl: "",
+                  order: 1,
+                  durationMinutes: 10,
+                  status: "published",
+                });
+                setError("");
+                setSuccess("");
+              }}
               disabled={!selectedCourse || loadingModules}
               className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
             >

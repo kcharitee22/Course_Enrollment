@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth";
 import { useState } from "react";
+import { motion } from "framer-motion";
 import api from "../api/axios";
 
 const Login = () => {
@@ -43,12 +44,7 @@ const Login = () => {
         setError("Your account has an unrecognized role.");
       }
 
-      console.log("Logged-in user:", user);
     } catch (error) {
-      //   console.error("Login error:", error);
-      console.log("Backend response:", error.response?.data);
-      console.log("HTTP status:", error.response?.status);
-
       const responseData = error.response?.data;
       setDeletedAccount(responseData?.code === "ACCOUNT_DELETED");
       const validationErrors = responseData?.errors;
@@ -71,7 +67,12 @@ const Login = () => {
 
   return (
     <div className="flex h-dvh items-center justify-center overflow-hidden bg-slate-100 p-3 sm:p-5">
-      <div className="grid h-full max-h-[44rem] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-xl md:grid-cols-2">
+      <motion.div
+        initial={{ opacity: 0, y: 24, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.55, ease: "easeOut" }}
+        className="grid h-full max-h-[44rem] w-full max-w-5xl grid-cols-1 overflow-hidden rounded-2xl bg-white shadow-2xl shadow-slate-900/10 md:grid-cols-2"
+      >
         {/* LEFT SECTION */}
         <div className="hidden flex-col justify-between bg-[#17243B] p-8 text-white md:flex md:p-10">
           <div>
@@ -227,7 +228,7 @@ const Login = () => {
             </p>
           </div>
         </div>
-      </div>
+      </motion.div>
     </div>
   );
 };

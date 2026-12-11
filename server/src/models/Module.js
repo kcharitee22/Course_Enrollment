@@ -29,7 +29,7 @@ const moduleSchema = new mongoose.Schema(
     status: {
       type: String,
       enum: ["draft", "published", "archived"],
-      default: "draft",
+      default: "published",
     },
 
     createdBy: {

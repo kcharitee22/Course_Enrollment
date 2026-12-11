@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/useAuth";
 import api from "../api/axios";
 
 const navigationItems = [
@@ -297,9 +298,13 @@ const StudentDashboard = () => {
     const percentage = progress?.percentage ?? 0;
 
     return (
-      <article
+      <motion.article
         key={enrollment._id}
-        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+        initial={{ y: 18, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        whileHover={{ y: -4 }}
+        transition={{ duration: 0.4 }}
+        className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-xl"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -391,14 +396,18 @@ const StudentDashboard = () => {
               : "Remove course"}
           </button>
         </div>
-      </article>
+      </motion.article>
     );
   };
 
   const renderExploreCard = (course) => (
-    <article
+    <motion.article
       key={course._id}
-      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md"
+      initial={{ y: 18, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      whileHover={{ y: -5 }}
+      transition={{ duration: 0.4 }}
+      className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition-shadow hover:shadow-xl"
     >
       <div className="h-1.5 bg-orange-500" />
       <div className="flex flex-1 flex-col p-6">
@@ -430,7 +439,7 @@ const StudentDashboard = () => {
           {enrollingCourseId === course._id ? "Enrolling..." : "Enroll now"}
         </button>
       </div>
-    </article>
+    </motion.article>
   );
 
   return (

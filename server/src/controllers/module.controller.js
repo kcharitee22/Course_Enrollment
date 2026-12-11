@@ -69,7 +69,7 @@ export const createModule = async (req, res) => {
       title: title.trim(),
       description: description?.trim() ?? "",
       order: Number(order),
-      status: status ?? "draft",
+      status: status ?? "published",
       createdBy: req.user._id,
     });
 

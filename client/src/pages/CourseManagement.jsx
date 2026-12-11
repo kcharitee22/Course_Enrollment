@@ -45,7 +45,35 @@ const CourseManagement = () => {
   };
 
   useEffect(() => {
-    fetchCourses();
+    let active = true;
+
+    const loadCourses = async () => {
+      try {
+        setLoading(true);
+        setError("");
+        const response = await api.get("/courses");
+        if (active) {
+          setCourses(response.data.courses ?? []);
+        }
+      } catch (loadError) {
+        if (active) {
+          setError(
+            loadError.response?.data?.message ||
+            "Unable to retrieve courses."
+          );
+        }
+      } finally {
+        if (active) {
+          setLoading(false);
+        }
+      }
+    };
+
+    loadCourses();
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   // Update form values when the administrator types.
@@ -364,6 +392,9 @@ const CourseManagement = () => {
                 >
                   <option value="draft">Draft</option>
                   <option value="published">Published</option>
+                  {editingId && (
+                    <option value="archived">Archived</option>
+                  )}
                 </select>
                 {!editingId && (
                   <p className="mt-2 text-xs text-slate-500">

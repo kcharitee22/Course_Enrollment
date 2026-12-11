@@ -47,7 +47,6 @@ const ModuleManagement = () => {
   // 2. Get modules whenever the selected course changes
   useEffect(() => {
     if (!selectedCourse) {
-      setModules([]);
       return;
     }
 
@@ -235,6 +234,7 @@ const ModuleManagement = () => {
           value={selectedCourse}
           onChange={(e) => {
             setSelectedCourse(e.target.value);
+            setModules([]);
             resetForm();
             setSuccess("");
           }}

@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from "react";
-import { useAuth } from "../context/AuthContext";
+import { motion } from "framer-motion";
+import { useAuth } from "../context/useAuth";
 import api from "../api/axios";
 
 const AdminDashboard = () => {
@@ -92,10 +93,14 @@ const AdminDashboard = () => {
       {/* Statistics */}
       <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
 
-        {statistics.map((stat) => (
-          <div
+        {statistics.map((stat, index) => (
+          <motion.div
             key={stat.title}
-            className="bg-white p-6 rounded-xl shadow-sm border border-slate-200"
+            initial={{ y: 16, opacity: 0 }}
+            animate={{ y: 0, opacity: 1 }}
+            transition={{ duration: 0.4, delay: index * 0.07 }}
+            whileHover={{ y: -4 }}
+            className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-lg"
           >
             <div className="flex justify-between items-center">
               <p className="text-slate-500 text-sm">
@@ -110,7 +115,7 @@ const AdminDashboard = () => {
             <h3 className="text-3xl font-bold text-slate-900 mt-4">
               {loading ? "..." : stat.value}
             </h3>
-          </div>
+          </motion.div>
         ))}
 
       </section>

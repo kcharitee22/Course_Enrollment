@@ -118,7 +118,7 @@ export const createLesson = async (req, res) => {
         durationMinutes === undefined
           ? 0
           : Number(durationMinutes),
-      status: status ?? "draft",
+      status: status ?? "published",
       createdBy: req.user._id,
     });
 

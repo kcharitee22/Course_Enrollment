@@ -1,7 +1,6 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import api from "../api/axios";
-
-const AuthContext = createContext(null);
+import { AuthContext } from "./auth-context";
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -15,11 +14,8 @@ export const AuthProvider = ({ children }) => {
 
         // Supports either { user: {...} } or a direct user object.
         setUser(response.data.user ?? response.data);
-      } catch (error) {
+      } catch {
         setUser(null);
-        console.error(error);
-        
-        
       } finally {
         setLoading(false);
       }
@@ -34,6 +30,3 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
-
-// Allows components to access authentication information.
-export const useAuth = () => useContext(AuthContext);

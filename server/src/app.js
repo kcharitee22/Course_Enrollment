@@ -13,16 +13,23 @@ import progressRouter from "./router/progress.route.js"
 import publicRouter from "./router/public.route.js";
 const app = express();
 
-// Allow requests from our React frontend
+const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5500")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 app.use(
   cors({
-    origin: "http://localhost:5500",
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
-
-// Read JSON data sent by the frontend
-app.use(express.json());
 
 // Configure session management
 app.use(
@@ -46,7 +53,7 @@ app.use(
     },
   }),
 );
-app.use(express.json());
+app.use(express.json({ limit: "1mb" }));
 
 app.use("/api/auth", authRouter);
 app.use("/api/courses",courseRouter);

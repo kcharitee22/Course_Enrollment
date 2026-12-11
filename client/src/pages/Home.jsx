@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { motion } from "framer-motion";
 import api from "../api/axios";
 
 const Home = () => {
@@ -65,7 +66,12 @@ const Home = () => {
     <div className="min-h-screen bg-white text-slate-900">
 
       {/* NAVIGATION BAR */}
-      <nav className="bg-white border-b border-slate-200">
+      <motion.nav
+        initial={{ y: -24, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ duration: 0.45, ease: "easeOut" }}
+        className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-xl"
+      >
         <div className="max-w-7xl mx-auto px-6 py-5 flex items-center justify-between">
 
           <Link to="/" className="text-2xl font-bold">
@@ -107,13 +113,17 @@ const Home = () => {
           </div>
 
         </div>
-      </nav>
+      </motion.nav>
 
       {/* HERO SECTION */}
       <section className="bg-[#17243B] text-white">
         <div className="max-w-7xl mx-auto px-6 py-24 grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
 
-          <div>
+          <motion.div
+            initial={{ x: -28, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            transition={{ duration: 0.65, delay: 0.08 }}
+          >
             <p className="text-orange-400 uppercase tracking-widest font-semibold text-sm">
               Welcome to ClassEnroll
             </p>
@@ -144,10 +154,15 @@ const Home = () => {
                 Sign In
               </Link>
             </div>
-          </div>
+          </motion.div>
 
           {/* HERO VISUAL */}
-          <div className="bg-white/10 border border-white/10 rounded-3xl p-6 md:p-10">
+          <motion.div
+            initial={{ y: 32, opacity: 0, scale: 0.96 }}
+            animate={{ y: 0, opacity: 1, scale: 1 }}
+            transition={{ duration: 0.7, delay: 0.18, ease: "easeOut" }}
+            className="rounded-3xl border border-white/10 bg-white/10 p-6 shadow-2xl shadow-slate-950/20 md:p-10"
+          >
             <div className="bg-white rounded-2xl p-6 text-slate-900 shadow-xl">
 
               <p className="text-sm font-semibold text-orange-500">
@@ -183,7 +198,7 @@ const Home = () => {
 
               </div>
             </div>
-          </div>
+          </motion.div>
 
         </div>
       </section>
@@ -256,10 +271,15 @@ const Home = () => {
               </p>
             ) : summary?.courses?.length ? (
               <div className="mt-5 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {summary.courses.slice(0, 6).map((course) => (
-                  <article
+                {summary.courses.slice(0, 6).map((course, index) => (
+                  <motion.article
                     key={course._id}
-                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+                    initial={{ y: 20, opacity: 0 }}
+                    whileInView={{ y: 0, opacity: 1 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.45, delay: index * 0.05 }}
+                    whileHover={{ y: -6 }}
+                    className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-shadow hover:shadow-xl"
                   >
                     <p className="text-xs font-semibold uppercase tracking-wide text-orange-600">
                       {course.code}
@@ -280,7 +300,7 @@ const Home = () => {
                     >
                       Join to enroll
                     </Link>
-                  </article>
+                  </motion.article>
                 ))}
               </div>
             ) : (

@@ -1,8 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../api/axios";
-// JSX usage is not recognized by the base no-unused-vars rule.
-// eslint-disable-next-line no-unused-vars
 import LessonVideo from "../components/LessonVideo";
 
 const LearningCourse = () => {
