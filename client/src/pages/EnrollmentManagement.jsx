@@ -1,6 +1,11 @@
-
 import { useEffect, useState } from "react";
 import api from "../api/axios";
+import { Input } from "../components/ui/Input";
+import { Select } from "../components/ui/Select";
+import { Badge } from "../components/ui/Badge";
+import { Card } from "../components/ui/Card";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "../components/ui/Table";
+import { Modal } from "../components/ui/Modal";
 
 const EnrollmentManagement = () => {
   const [enrollments, setEnrollments] = useState([]);
@@ -12,7 +17,6 @@ const EnrollmentManagement = () => {
   const [error, setError] = useState("");
   const [retryCount, setRetryCount] = useState(0);
 
-  // Retrieve enrollments from the backend
   useEffect(() => {
     let isMounted = true;
 
@@ -55,7 +59,6 @@ const EnrollmentManagement = () => {
     };
   }, [search, status, retryCount]);
 
-  // Format enrollment date
   const formatDate = (date) => {
     if (!date) return "Not available";
 
@@ -68,7 +71,6 @@ const EnrollmentManagement = () => {
     return parsedDate.toLocaleDateString();
   };
 
-  // Count enrollments by status in the current result set
   const activeCount = enrollments.filter(
     (item) => item.status === "active"
   ).length;
@@ -81,131 +83,126 @@ const EnrollmentManagement = () => {
     (item) => item.status === "withdrawn"
   ).length;
 
-  const getStatusStyle = (enrollmentStatus) => {
+  const getStatusVariant = (enrollmentStatus) => {
     switch (enrollmentStatus) {
       case "active":
-        return "bg-green-100 text-green-700";
-
+        return "active";
       case "completed":
-        return "bg-blue-100 text-blue-700";
-
+        return "completed";
       case "withdrawn":
-        return "bg-red-100 text-red-700";
-
+        return "withdrawn";
       default:
-        return "bg-slate-100 text-slate-700";
+        return "default";
     }
   };
 
   return (
-    <div className="space-y-8">
+    <div className="page-container space-y-8">
 
       {/* Page heading */}
-      <header>
-        <p className="text-sm font-semibold text-orange-600">
-          ADMINISTRATION
+      <header className="flex flex-col gap-2">
+        <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
+          Administration
         </p>
 
-        <h1 className="mt-2 text-3xl font-bold text-slate-900">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
           Enrollment Management
         </h1>
 
-        <p className="mt-2 text-slate-500">
+        <p className="text-slate-500 dark:text-slate-400">
           Monitor students enrolled in courses across ClassEnroll.
         </p>
       </header>
 
       {/* Statistics */}
-      <section className="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
-
-        <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
-          <p className="text-sm text-slate-500">
+      <section className="grid grid-cols-1 gap-6 sm:grid-cols-2 xl:grid-cols-4">
+        <Card className="p-5">
+          <p className="text-sm text-slate-500 dark:text-slate-400 uppercase tracking-wider">
             Matching Enrollments
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-slate-900">
+          <h2 className="mt-2 text-3xl font-bold text-slate-900 dark:text-slate-100">
             {loading ? "..." : enrollments.length}
           </h2>
-        </div>
+        </Card>
 
-        <div className="rounded-xl border border-green-100 bg-white p-5 shadow-sm">
-          <p className="text-sm text-slate-500">
+        <Card className="p-5 border-emerald-200">
+          <p className="text-sm text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">
             Active
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-green-600">
+          <h2 className="mt-2 text-3xl font-bold text-emerald-500">
             {loading ? "..." : activeCount}
           </h2>
-        </div>
+        </Card>
 
-        <div className="rounded-xl border border-blue-100 bg-white p-5 shadow-sm">
-          <p className="text-sm text-slate-500">
+        <Card className="p-5 border-blue-200">
+          <p className="text-sm text-blue-700 dark:text-blue-300 uppercase tracking-wider">
             Completed
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-blue-600">
+          <h2 className="mt-2 text-3xl font-bold text-blue-500">
             {loading ? "..." : completedCount}
           </h2>
-        </div>
+        </Card>
 
-        <div className="rounded-xl border border-red-100 bg-white p-5 shadow-sm">
-          <p className="text-sm text-slate-500">
+        <Card className="p-5 border-red-200">
+          <p className="text-sm text-red-700 dark:text-red-300 uppercase tracking-wider">
             Withdrawn
           </p>
-          <h2 className="mt-3 text-3xl font-bold text-red-600">
+          <h2 className="mt-2 text-3xl font-bold text-red-500">
             {loading ? "..." : withdrawnCount}
           </h2>
-        </div>
-
+        </Card>
       </section>
 
       {/* Enrollment list */}
-      <section className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <Card className="p-5 space-y-4">
 
         {/* Search and filter */}
-        <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
-            <h2 className="text-xl font-bold text-slate-900">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
               Course Enrollments
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               View students, courses, and enrollment statuses.
             </p>
           </div>
 
           <div className="flex flex-col gap-3 sm:flex-row">
-
-            <input
+            <Input
+              id="search"
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search student or course..."
-              className="w-full rounded-lg border border-slate-300 px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100 sm:w-64"
+              className="w-full sm:w-64"
             />
 
-            <select
+            <Select
+              id="statusFilter"
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="rounded-lg border border-slate-300 bg-white px-4 py-3 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-100"
-            >
-              <option value="">All statuses</option>
-              <option value="active">Active</option>
-              <option value="completed">Completed</option>
-              <option value="withdrawn">Withdrawn</option>
-            </select>
+              options={[
+                { value: "", label: "All statuses" },
+                { value: "active", label: "Active" },
+                { value: "completed", label: "Completed" },
+                { value: "withdrawn", label: "Withdrawn" },
+              ]}
+              className="w-full sm:w-auto"
+            />
 
           </div>
-
         </div>
 
         {/* Error state */}
         {error && (
-          <div className="mb-5 flex flex-col gap-3 rounded-lg bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-red-700">{error}</p>
+          <div className="flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 p-4 sm:flex-row sm:items-center sm:justify-between dark:border-red-900/30 dark:bg-red-900/10">
+            <p className="text-sm text-red-700 dark:text-red-300">{error}</p>
 
             <button
               type="button"
               onClick={() => setRetryCount((previous) => previous + 1)}
-              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700"
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700 transition"
             >
               Try Again
             </button>
@@ -214,19 +211,23 @@ const EnrollmentManagement = () => {
 
         {/* Loading state */}
         {loading && (
-          <div className="py-8 text-center text-slate-500">
-            Loading enrollments...
+          <div className="py-8 text-center">
+            <div className="inline-block animate-pulse rounded-full h-8 w-8 bg-orange-500 mb-3" />
+            <p className="text-slate-500">Loading enrollments...</p>
           </div>
         )}
 
         {/* Empty state */}
         {!loading && !error && enrollments.length === 0 && (
-          <div className="py-8 text-center">
-            <p className="font-medium text-slate-700">
+          <div className="py-12 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400 mx-auto mb-4">
+              <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </div>
+            <p className="font-medium text-slate-700 dark:text-slate-300">
               No enrollments found.
             </p>
 
-            <p className="mt-2 text-sm text-slate-500">
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               Try changing your search or status filter.
             </p>
           </div>
@@ -235,163 +236,146 @@ const EnrollmentManagement = () => {
         {/* Enrollment table */}
         {!loading && !error && enrollments.length > 0 && (
           <div className="overflow-x-auto">
-
-            <table className="w-full text-left">
-
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="py-3 pr-4">Student</th>
-                  <th className="py-3 pr-4">Course</th>
-                  <th className="py-3 pr-4">Enrollment Date</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3">Action</th>
-                </tr>
-              </thead>
-
-              <tbody>
+            <Table>
+              <TableHeader>
+                <TableCell className="pr-4">Student</TableCell>
+                <TableCell className="pr-4">Course</TableCell>
+                <TableCell className="pr-4">Enrollment Date</TableCell>
+                <TableCell className="pr-4">Status</TableCell>
+                <TableCell>Action</TableCell>
+              </TableHeader>
+              <TableBody>
                 {enrollments.map((enrollment) => (
-                  <tr
-                    key={enrollment._id}
-                    className="border-b border-slate-100 hover:bg-orange-50/40"
-                  >
-
-                    <td className="py-4 pr-4">
-                      <p className="font-semibold text-slate-800">
+                  <TableRow key={enrollment._id}>
+                    <td className="py-4 pr-4 text-slate-600 dark:text-slate-400">
+                      <p className="font-semibold text-slate-800 dark:text-slate-100">
                         {enrollment.student?.name || "Unknown student"}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {enrollment.student?.email || "No email available"}
                       </p>
                     </td>
 
-                    <td className="py-4 pr-4">
-                      <p className="font-semibold text-slate-800">
+                    <td className="py-4 pr-4 text-slate-600 dark:text-slate-400">
+                      <p className="font-semibold text-slate-800 dark:text-slate-100">
                         {enrollment.course?.title || "Course unavailable"}
                       </p>
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         {enrollment.course?.code || ""}
                       </p>
                     </td>
 
-                    <td className="py-4 pr-4 text-slate-600">
+                    <td className="py-4 pr-4 text-slate-600 dark:text-slate-400">
                       {formatDate(enrollment.enrolledAt)}
                     </td>
 
                     <td className="py-4 pr-4">
-                      <span
-                        className={`rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusStyle(enrollment.status)}`}
-                      >
+                      <Badge variant={getStatusVariant(enrollment.status)}>
                         {enrollment.status}
-                      </span>
+                      </Badge>
                     </td>
 
-                    <td className="py-4">
+                    <td className="py-4 pr-4">
                       <button
                         type="button"
                         onClick={() => setSelectedEnrollment(enrollment)}
-                        className="font-semibold text-orange-600 hover:text-orange-800"
+                        className="text-orange-600 hover:text-orange-700 font-medium text-sm transition dark:text-orange-400 dark:hover:text-orange-300"
                       >
                         View
                       </button>
                     </td>
 
-                  </tr>
+                  </TableRow>
                 ))}
-              </tbody>
-
-            </table>
-
+              </TableBody>
+            </Table>
           </div>
         )}
 
-      </section>
+      </Card>
 
       {/* Enrollment details modal */}
       {selectedEnrollment && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-          onClick={() => setSelectedEnrollment(null)}
+        <Modal
+          isOpen={selectedEnrollment !== null}
+          onClose={() => setSelectedEnrollment(null)}
+          title="Enrollment Information"
+          className="max-w-lg"
         >
-
-          <div
-            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
-            onClick={(e) => e.stopPropagation()}
-          >
-
-            <div className="mb-6 flex items-center justify-between">
-              <h2 className="text-xl font-bold text-slate-900">
-                Enrollment Information
-              </h2>
-
-              <button
-                type="button"
-                onClick={() => setSelectedEnrollment(null)}
-                className="text-xl text-slate-500 hover:text-red-600"
-                aria-label="Close enrollment details"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="space-y-4">
-
-              <div>
-                <p className="text-sm text-slate-500">Student Name</p>
-                <p className="font-semibold text-slate-900">
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Student Name
+                </p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100 break-all">
                   {selectedEnrollment.student?.name || "Unknown student"}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-slate-500">Student Email</p>
-                <p className="break-all font-semibold text-slate-900">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Student Email
+                </p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100 break-all">
                   {selectedEnrollment.student?.email || "Not available"}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-slate-500">Course</p>
-                <p className="font-semibold text-slate-900">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Course
+                </p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
                   {selectedEnrollment.course?.title || "Course unavailable"}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-slate-500">Course Code</p>
-                <p className="font-semibold text-slate-900">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Course Code
+                </p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
                   {selectedEnrollment.course?.code || "Not available"}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-slate-500">Enrollment Date</p>
-                <p className="font-semibold text-slate-900">
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Enrollment Date
+                </p>
+                <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
                   {formatDate(selectedEnrollment.enrolledAt)}
                 </p>
               </div>
 
-              <div>
-                <p className="text-sm text-slate-500">Status</p>
-                <span
-                  className={`inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize ${getStatusStyle(selectedEnrollment.status)}`}
-                >
+              <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100/50 dark:border-slate-700">
+                <p className="text-xs font-medium text-slate-500 uppercase tracking-wider dark:text-slate-400">
+                  Status
+                </p>
+                <span className={`mt-1 inline-block rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                  getStatusVariant(selectedEnrollment.status) === "active"
+                    ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300"
+                    : getStatusVariant(selectedEnrollment.status) === "completed"
+                      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300"
+                      : getStatusVariant(selectedEnrollment.status) === "withdrawn"
+                        ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300"
+                        : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                }`}>
                   {selectedEnrollment.status}
                 </span>
               </div>
-
             </div>
 
             <button
               type="button"
               onClick={() => setSelectedEnrollment(null)}
-              className="mt-7 w-full rounded-lg bg-orange-500 py-3 font-semibold text-white transition hover:bg-orange-600"
+              className="w-full rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 py-3 font-semibold text-white shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5 hover:from-orange-600 hover:to-amber-600"
             >
               Close
             </button>
-
           </div>
-
-        </div>
+        </Modal>
       )}
 
     </div>

@@ -1,6 +1,13 @@
-
 import { useEffect, useState } from "react";
+import { BookOpen, Clock, FileText, ListOrdered, Plus, Tags, Video, X } from "lucide-react";
 import api from "../api/axios";
+import { Input } from "../components/ui/Input";
+import { Textarea } from "../components/ui/Textarea";
+import { Select } from "../components/ui/Select";
+import { Badge } from "../components/ui/Badge";
+import { Card } from "../components/ui/Card";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "../components/ui/Table";
+import { Modal } from "../components/ui/Modal";
 
 const LessonManagement = () => {
   const [courses, setCourses] = useState([]);
@@ -19,6 +26,7 @@ const LessonManagement = () => {
   const [success, setSuccess] = useState("");
 
   const [editingLesson, setEditingLesson] = useState(null);
+  const [showForm, setShowForm] = useState(false);
 
   const [form, setForm] = useState({
     title: "",
@@ -29,7 +37,6 @@ const LessonManagement = () => {
     status: "published",
   });
 
-  // 1. Load courses
   useEffect(() => {
     const fetchCourses = async () => {
       try {
@@ -53,7 +60,6 @@ const LessonManagement = () => {
     fetchCourses();
   }, []);
 
-  // 2. Load modules when course changes
   useEffect(() => {
     if (!selectedCourse) return;
 
@@ -85,7 +91,6 @@ const LessonManagement = () => {
     fetchModules();
   }, [selectedCourse]);
 
-  // 3. Load lessons when module changes
   useEffect(() => {
     if (!selectedModule) return;
 
@@ -111,7 +116,6 @@ const LessonManagement = () => {
     fetchLessons();
   }, [selectedModule]);
 
-  // 4. Handle form inputs
   const handleChange = (e) => {
     const { name, value } = e.target;
 
@@ -121,9 +125,9 @@ const LessonManagement = () => {
     }));
   };
 
-  // 5. Reset form
   const resetForm = () => {
     setEditingLesson(null);
+    setShowForm(false);
 
     setForm({
       title: "",
@@ -135,7 +139,6 @@ const LessonManagement = () => {
     });
   };
 
-  // 6. Create or update lesson
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -195,9 +198,9 @@ const LessonManagement = () => {
     }
   };
 
-  // 7. Edit lesson
   const handleEdit = (lesson) => {
     setEditingLesson(lesson);
+    setShowForm(true);
 
     setForm({
       title: lesson.title,
@@ -212,7 +215,6 @@ const LessonManagement = () => {
     setSuccess("");
   };
 
-  // 8. Permanently delete a lesson and its student progress.
   const handleDelete = async (lessonId) => {
     const confirmed = window.confirm(
       "Permanently delete this lesson and its student progress? This cannot be undone."
@@ -244,397 +246,348 @@ const LessonManagement = () => {
   };
 
   return (
-    <div className="space-y-8">
+    <div className="page-container space-y-8">
 
-      {/* Page heading */}
-      <header>
-        <p className="text-sm font-semibold text-orange-600">
-          ADMINISTRATION
-        </p>
+      {/* Lesson form modal */}
+      {showForm && (
+        <Modal
+          isOpen={showForm}
+          onClose={resetForm}
+          title={editingLesson ? "Edit Lesson" : "Create New Lesson"}
+          titleIcon={<BookOpen className="h-10 w-10 text-sky-500" aria-hidden="true" />}
+          wide
+          className="admin-editor-modal admin-lesson-editor-modal"
+        >
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div className="grid grid-cols-1 gap-x-6 gap-y-3 md:grid-cols-2">
+              <div>
+                <label htmlFor="title" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <BookOpen className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                  Lesson Title
+                </label>
+                <Input
+                  id="title"
+                  name="title"
+                  value={form.title}
+                  onChange={handleChange}
+                  placeholder="e.g. HTML Page Structure"
+                  required
+                  disabled={!selectedModule}
+                />
+              </div>
 
-        <h1 className="text-3xl font-bold text-slate-900 mt-2">
-          Lesson Management
-        </h1>
+              <div>
+                <label htmlFor="videoUrl" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <Video className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                  Video URL
+                </label>
+                <Input
+                  id="videoUrl"
+                  name="videoUrl"
+                  type="url"
+                  value={form.videoUrl}
+                  onChange={handleChange}
+                  placeholder="https://www.youtube.com/watch?v=..."
+                  disabled={!selectedModule}
+                />
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  Optional. Add a valid video URL if the lesson includes a video.
+                </p>
+              </div>
 
-        <p className="text-slate-500 mt-2">
-          Create and organize learning materials for your students.
-        </p>
-      </header>
+              <div className="md:col-span-2">
+                <label htmlFor="content" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <FileText className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                  Lesson Content
+                </label>
+                <Textarea
+                  id="content"
+                  name="content"
+                  value={form.content}
+                  onChange={handleChange}
+                  placeholder="Write the lesson explanation and learning materials here..."
+                  rows="4"
+                  disabled={!selectedModule}
+                />
+                <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                  This is the text-based material students will read.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-2 md:grid-cols-3">
+                <div>
+                  <label htmlFor="order" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                    <ListOrdered className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                    Lesson Order
+                  </label>
+                  <Input
+                    id="order"
+                    name="order"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={form.order}
+                    onChange={handleChange}
+                    required
+                    disabled={!selectedModule}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="durationMinutes" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                    <Clock className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                    Duration (minutes)
+                  </label>
+                  <Input
+                    id="durationMinutes"
+                    name="durationMinutes"
+                    type="number"
+                    min="1"
+                    step="1"
+                    value={form.durationMinutes}
+                    onChange={handleChange}
+                    required
+                    disabled={!selectedModule}
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="status" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                    <Tags className="h-5 w-5 shrink-0 text-sky-500" aria-hidden="true" />
+                    Lesson Status
+                  </label>
+                  <Select
+                    id="status"
+                    name="status"
+                    value={form.status}
+                    onChange={handleChange}
+                    disabled={!selectedModule}
+                    options={[
+                      { value: "draft", label: "Draft" },
+                      { value: "published", label: "Published" },
+                    ]}
+                  />
+                  <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+                    Published lessons are visible to students enrolled in this course.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap gap-3 border-t border-slate-200 pt-3 dark:border-slate-700">
+              <button
+                type="submit"
+                disabled={!selectedModule || saving}
+                className="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-950/40 transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? null : <Plus className="h-5 w-5" aria-hidden="true" />}
+                {saving ? "Saving..." : editingLesson ? "Update Lesson" : "Create Lesson"}
+              </button>
+
+              {editingLesson && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="inline-flex items-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+                >
+                  <X className="h-5 w-5" aria-hidden="true" />
+                  Cancel Editing
+                </button>
+              )}
+            </div>
+
+          </form>
+        </Modal>
+      )}
 
       {/* Notifications */}
       {error && (
-        <div className="bg-red-50 text-red-700 p-4 rounded-lg">
+        <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800 shadow-sm dark:border-red-900/30 dark:bg-red-900/10 dark:text-red-300">
           {error}
         </div>
       )}
 
       {success && (
-        <div className="bg-green-50 text-green-700 p-4 rounded-lg">
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800 shadow-sm dark:border-emerald-900/30 dark:bg-emerald-900/10 dark:text-emerald-300">
           {success}
         </div>
       )}
 
-      {/* Course and module selection */}
-      <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200 space-y-5">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p className="text-sm font-semibold uppercase tracking-wider text-orange-600">
+            Administration
+          </p>
 
-        <h2 className="text-xl font-bold text-slate-900">
+          <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Lesson Management
+          </h1>
+
+          <p className="text-slate-500 mt-1 dark:text-slate-400">
+            Create and organize learning materials for your students.
+          </p>
+        </div>
+
+        <button
+          onClick={() => setShowForm(true)}
+          disabled={!selectedModule}
+          className="rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-2.5 font-semibold text-white shadow-lg shadow-orange-500/20 transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          + Add Lesson
+        </button>
+      </header>
+
+      {/* Course and module selection */}
+      <Card className="p-5 space-y-4">
+        <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
           Choose Learning Section
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-1.5 dark:text-slate-300">
               Select Course
             </label>
 
-            <select
+            <Select
+              id="courseSelect"
               value={selectedCourse}
               onChange={(e) => {
                 setSelectedCourse(e.target.value);
                 setModules([]);
                 setSelectedModule("");
                 setLessons([]);
-                setEditingLesson(null);
-                setForm({
-                  title: "",
-                  content: "",
-                  videoUrl: "",
-                  order: 1,
-                  durationMinutes: 10,
-                  status: "published",
-                });
+                resetForm();
                 setError("");
                 setSuccess("");
               }}
               disabled={loadingCourses}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-            >
-              <option value="">Choose a course</option>
-
-              {courses.map((course) => (
-                <option key={course._id} value={course._id}>
-                  {course.title}
-                </option>
-              ))}
-            </select>
+              options={courses.map((course) => ({
+                value: course._id,
+                label: course.title,
+              }))}
+              placeholder="Choose a course"
+            />
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
+            <label className="block text-sm font-medium text-slate-700 mb-1.5 dark:text-slate-300">
               Select Module
             </label>
 
-            <select
+            <Select
+              id="moduleSelect"
               value={selectedModule}
               onChange={(e) => {
                 setSelectedModule(e.target.value);
                 setLessons([]);
-                setEditingLesson(null);
-                setForm({
-                  title: "",
-                  content: "",
-                  videoUrl: "",
-                  order: 1,
-                  durationMinutes: 10,
-                  status: "published",
-                });
+                resetForm();
                 setError("");
                 setSuccess("");
               }}
               disabled={!selectedCourse || loadingModules}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-            >
-              <option value="">Choose a module</option>
-
-              {modules.map((module) => (
-                <option key={module._id} value={module._id}>
-                  {module.order}. {module.title}
-                </option>
-              ))}
-            </select>
+              options={modules.map((module) => ({
+                value: module._id,
+                label: `${module.order}. ${module.title}`,
+              }))}
+              placeholder="Choose a module"
+            />
           </div>
-
         </div>
 
         {courses.length === 0 && !loadingCourses && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Create a course before managing lessons.
           </p>
         )}
 
         {selectedCourse && modules.length === 0 && !loadingModules && (
-          <p className="text-sm text-slate-500">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             This course has no modules yet. Create a module first.
           </p>
         )}
-
-      </section>
-
-      {/* Lesson form */}
-      <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-900">
-            {editingLesson ? "Edit Lesson" : "Create New Lesson"}
-          </h2>
-
-          <p className="text-sm text-slate-500 mt-1">
-            Add text content and a video to help students understand the topic.
-          </p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-5">
-
-          {/* Title */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Lesson Title
-            </label>
-
-            <input
-              type="text"
-              name="title"
-              value={form.title}
-              onChange={handleChange}
-              placeholder="e.g. Understanding React Components"
-              required
-              disabled={!selectedModule}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-            />
-          </div>
-
-          {/* Content */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Lesson Content
-            </label>
-
-            <textarea
-              name="content"
-              value={form.content}
-              onChange={handleChange}
-              placeholder="Write the lesson explanation and learning materials here..."
-              rows={8}
-              disabled={!selectedModule}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-            />
-
-            <p className="text-xs text-slate-500 mt-2">
-              This is the text-based material students will read.
-            </p>
-          </div>
-
-          {/* Video URL */}
-          <div>
-            <label className="block text-sm font-medium text-slate-700 mb-2">
-              Video URL
-            </label>
-
-            <input
-              type="url"
-              name="videoUrl"
-              value={form.videoUrl}
-              onChange={handleChange}
-              placeholder="https://www.youtube.com/watch?v=..."
-              disabled={!selectedModule}
-              className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-            />
-
-            <p className="text-xs text-slate-500 mt-2">
-              Optional. Add a valid video URL if the lesson includes a video.
-            </p>
-          </div>
-
-          {/* Order, duration and status */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Lesson Order
-              </label>
-
-              <input
-                type="number"
-                name="order"
-                min="0"
-                step="1"
-                value={form.order}
-                onChange={handleChange}
-                required
-                disabled={!selectedModule}
-                className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Duration (minutes)
-              </label>
-
-              <input
-                type="number"
-                name="durationMinutes"
-                min="1"
-                step="1"
-                value={form.durationMinutes}
-                onChange={handleChange}
-                required
-                disabled={!selectedModule}
-                className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-              />
-            </div>
-
-            <div>
-              <label className="block text-sm font-medium text-slate-700 mb-2">
-                Status
-              </label>
-
-              <select
-                name="status"
-                value={form.status}
-                onChange={handleChange}
-                disabled={!selectedModule}
-                className="w-full border border-slate-300 rounded-lg px-4 py-3 focus:ring-2 focus:ring-orange-500 outline-none"
-              >
-                <option value="draft">Draft</option>
-                <option value="published">Published</option>
-              </select>
-              <p className="mt-2 text-xs text-slate-500">
-                Published lessons are visible to students enrolled in this course.
-              </p>
-            </div>
-
-          </div>
-
-          {/* Buttons */}
-          <div className="flex flex-wrap gap-3">
-
-            <button
-              type="submit"
-              disabled={!selectedModule || saving}
-              className="bg-orange-500 hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-lg transition disabled:opacity-50"
-            >
-              {saving
-                ? "Saving..."
-                : editingLesson
-                  ? "Update Lesson"
-                  : "Create Lesson"}
-            </button>
-
-            {editingLesson && (
-              <button
-                type="button"
-                onClick={resetForm}
-                className="border border-slate-300 text-slate-700 px-6 py-3 rounded-lg hover:bg-slate-100"
-              >
-                Cancel Editing
-              </button>
-            )}
-
-          </div>
-
-        </form>
-      </section>
+      </Card>
 
       {/* Lessons table */}
-      <section className="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-
-        <div className="mb-6">
-          <h2 className="text-xl font-bold text-slate-900">
+      <Card className="p-5">
+        <div className="flex flex-col gap-3">
+          <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
             Lessons
           </h2>
 
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Lessons belonging to the selected module.
           </p>
         </div>
 
         {loadingLessons && (
-          <p className="text-slate-500 py-6">
-            Loading lessons...
-          </p>
-        )}
-
-        {!loadingLessons && selectedModule && lessons.length === 0 && (
-          <p className="text-slate-500 py-6">
-            No lessons have been created for this module yet.
-          </p>
-        )}
-
-        {!loadingLessons && lessons.length > 0 && (
-          <div className="overflow-x-auto">
-
-            <table className="w-full text-left">
-
-              <thead>
-                <tr className="border-b border-slate-200 text-sm text-slate-500">
-                  <th className="py-3 pr-4">Order</th>
-                  <th className="py-3 pr-4">Lesson</th>
-                  <th className="py-3 pr-4">Duration</th>
-                  <th className="py-3 pr-4">Video</th>
-                  <th className="py-3 pr-4">Status</th>
-                  <th className="py-3">Actions</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {lessons.map((lesson) => (
-                  <tr
-                    key={lesson._id}
-                    className="border-b border-slate-100"
-                  >
-                    <td className="py-4 pr-4 text-slate-600">
-                      {lesson.order}
-                    </td>
-
-                    <td className="py-4 pr-4 font-semibold text-slate-800">
-                      {lesson.title}
-                    </td>
-
-                    <td className="py-4 pr-4 text-slate-600">
-                      {lesson.durationMinutes} min
-                    </td>
-
-                    <td className="py-4 pr-4">
-                      {lesson.videoUrl ? "Available" : "None"}
-                    </td>
-
-                    <td className="py-4 pr-4 capitalize text-sm font-semibold text-slate-600">
-                      {lesson.status}
-                    </td>
-
-                    <td className="py-4">
-                      <div className="flex gap-3">
-
-                        <button
-                          type="button"
-                          onClick={() => handleEdit(lesson)}
-                          className="text-orange-600 hover:text-orange-800 font-semibold"
-                        >
-                          Edit
-                        </button>
-
-                        <button
-                          type="button"
-                          onClick={() => handleDelete(lesson._id)}
-                          className="text-red-600 hover:text-red-800 font-semibold"
-                        >
-                          Delete
-                        </button>
-
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-
-            </table>
-
+          <div className="mt-6 p-8 text-center">
+            <div className="inline-block animate-pulse rounded-full h-8 w-8 bg-orange-500 mb-3" />
+            <p className="text-slate-500">Loading lessons...</p>
           </div>
         )}
 
-      </section>
+        {!loadingLessons && selectedModule && lessons.length === 0 && (
+          <div className="mt-6 p-8 text-center">
+            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-400 mx-auto mb-4">
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 12a1 1 0 11-2 0 1 1 0 012 0zm12 12c0-2.21 3.582-4 8-4s8 1.79 8 4m-8 4c-2.21 0-3.582-1.79-3.582-4m0-4c0-2.21 3.582-4 8-4s8 1.79 8 4m0-4c0-2.21 3.582-4 8-4s8 1.79 8 4m0-4c0-2.21-3.582-4 8-4s8 1.79 8 4m-12 0c0-2.21 3.582-4 8-4s8 1.79 8 4m0 0c0 2.21-3.582 4-8 4s-8-1.79-8-4m11-4a1 1 0 110-2 1 1 0 010 2z" /></svg>
+            </div>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No lessons have been created for this module yet.
+            </p>
+          </div>
+        )}
+
+        {!loadingLessons && lessons.length > 0 && (
+          <div className="overflow-x-auto mt-4">
+            <Table>
+              <TableHeader>
+                <TableCell className="pr-4">Order</TableCell>
+                <TableCell className="pr-4">Lesson</TableCell>
+                <TableCell className="pr-4">Duration</TableCell>
+                <TableCell className="pr-4">Video</TableCell>
+                <TableCell className="pr-4">Status</TableCell>
+                <TableCell>Actions</TableCell>
+              </TableHeader>
+              <TableBody>
+                {lessons.map((lesson) => (
+                  <TableRow key={lesson._id}>
+                    <TableCell className="font-semibold text-slate-800 dark:text-slate-100 pr-4">{lesson.order}</TableCell>
+                    <TableCell className="text-slate-800 dark:text-slate-100 pr-4">{lesson.title}</TableCell>
+                    <TableCell className="text-slate-600 dark:text-slate-400 pr-4">{lesson.durationMinutes} min</TableCell>
+                    <TableCell className="text-slate-600 dark:text-slate-400 pr-4">
+                      {lesson.videoUrl ? "Available" : "None"}
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <Badge variant={lesson.status === "published" ? "published" : "draft"}>
+                        {lesson.status}
+                      </Badge>
+                    </TableCell>
+                    <TableCell className="pr-4">
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEdit(lesson)}
+                          className="text-orange-600 hover:text-orange-700 font-medium text-sm transition dark:text-orange-400 dark:hover:text-orange-300"
+                        >
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(lesson._id)}
+                          className="text-red-600 hover:text-red-700 font-medium text-sm transition dark:text-red-400 dark:hover:text-red-300"
+                        >
+                          Delete
+                        </button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        )}
+      </Card>
 
     </div>
   );

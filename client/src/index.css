@@ -3,6 +3,40 @@
 
 @theme {
   --font-sans: "Inter", "Segoe UI", sans-serif;
+
+  /* Custom animations */
+  --animate-fade-in: fadeIn 0.5s ease-out forwards;
+  --animate-slide-up: slideUp 0.6s ease-out forwards;
+  --animate-slide-down: slideDown 0.4s ease-out forwards;
+  --animate-scale-in: scaleIn 0.4s ease-out forwards;
+  --animate-pulse-slow: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-12px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  --animate-shimmer: shimmer 2s infinite;
 }
 
 html {
@@ -16,10 +50,12 @@ body,
 }
 
 body {
-  @apply m-0 bg-slate-50 font-sans antialiased;
+  @apply m-0 bg-slate-50 font-sans antialiased text-slate-900;
   text-rendering: optimizeLegibility;
+  overflow-x: hidden;
 }
 
+/* Interactive elements */
 button,
 a,
 input,
@@ -33,10 +69,56 @@ a {
   -webkit-tap-highlight-color: transparent;
 }
 
+button,
+a,
+input,
+select,
+textarea {
+  @apply transition-colors duration-200;
+}
+
+button:not(:disabled) {
+  @apply cursor-pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  @apply outline-2 outline-offset-2 outline-orange-500;
+}
+
+/* Cards */
+main section.bg-white,
+main article.bg-white {
+  @apply transition duration-300 ease-out;
+}
+
+main section.bg-white:hover,
+main article.bg-white:hover {
+  @apply border-orange-200/80 shadow-lg shadow-slate-900/5;
+}
+
+/* Tables */
+table {
+  @apply min-w-full border-separate border-spacing-0 text-sm;
+}
+
+thead th {
+  @apply whitespace-nowrap bg-slate-50/80 font-semibold;
+}
+
+tbody tr {
+  @apply transition-colors duration-150;
+}
+
+/* Selection */
 ::selection {
   @apply bg-orange-200 text-slate-950;
 }
 
+/* Scrollbar */
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;
@@ -50,6 +132,7 @@ a {
   @apply rounded-full border-2 border-slate-100 bg-slate-300;
 }
 
+/* Dark mode */
 html.dark body,
 html.dark #root {
   @apply bg-slate-950 text-slate-200;
@@ -172,4 +255,186 @@ html.dark textarea {
 html.dark input::placeholder,
 html.dark textarea::placeholder {
   @apply text-slate-400;
+}
+
+html.dark thead th {
+  @apply bg-slate-800/70;
+}
+
+/* Skeleton loading */
+.skeleton {
+  @apply bg-slate-200 rounded-lg animate-pulse;
+  background: linear-gradient(90deg, #e2e8f0 25%, #f1f5f9 50%, #e2e8f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+html.dark .skeleton {
+  @apply bg-slate-800;
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
+
+/* Utility classes for professional layout */
+.page-container {
+  @apply mx-auto max-w-7xl px-4 sm:px-6 lg:px-8;
+}
+
+.section {
+  @apply py-12 sm:py-16;
+}
+
+.section-title {
+  @apply text-3xl md:text-4xl font-bold tracking-tight text-slate-900 dark:text-white;
+}
+
+.section-subtitle {
+  @apply text-sm font-semibold uppercase tracking-wider text-orange-500;
+}
+
+.section-description {
+  @apply mt-2 text-slate-600 dark:text-slate-400 leading-relaxed;
+}
+
+.glass-panel {
+  @apply bg-white/80 backdrop-blur-xl border border-white/60 dark:bg-slate-900/80 dark:border-slate-700/60;
+}
+
+.hero-gradient {
+  @apply bg-gradient-to-br from-slate-950 via-[#17243B] to-slate-800;
+}
+
+.ambient-glow {
+  @apply absolute rounded-full blur-3xl opacity-50;
+}
+
+/* Final production polish */
+:where(a, button, input, select, textarea) {
+  text-underline-offset: 3px;
+}
+
+img,
+video {
+  max-width: 100%;
+  height: auto;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+main,
+section,
+article {
+  scroll-margin-top: 6rem;
+}
+
+* {
+  animation-delay: 80ms;
+  transition-delay: 80ms;
+}
+
+.admin-editor-modal {
+  border-color: #cbd5e1;
+  background-color: #ffffff;
+  color: #0f172a;
+  color-scheme: light;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.admin-editor-modal .course-editor-header {
+  background-color: #ffffff;
+  border-color: #e2e8f0;
+}
+
+.admin-editor-modal .course-editor-header + div {
+  padding: 0.75rem 1rem 1rem;
+  flex: none;
+  overflow: visible;
+}
+
+.admin-module-editor-modal .course-editor-header + div,
+.admin-lesson-editor-modal .course-editor-header + div {
+  padding: 0.5rem 0.75rem 0.75rem;
+}
+
+.admin-module-editor-modal label,
+.admin-lesson-editor-modal label {
+  margin-bottom: 0.375rem;
+}
+
+.admin-module-editor-modal,
+.admin-lesson-editor-modal {
+  max-width: 72rem;
+}
+
+.admin-editor-modal h3 {
+  color: #0f172a;
+  font-size: 1.75rem;
+}
+
+.admin-editor-modal label {
+  color: #334155;
+}
+
+.admin-editor-modal input,
+.admin-editor-modal textarea,
+.admin-editor-modal select {
+  min-height: 3.125rem;
+  border-color: #cbd5e1;
+  border-radius: 0.65rem;
+  background-color: #ffffff;
+  color: #0f172a;
+  padding: 0.75rem 1rem;
+}
+
+.admin-editor-modal input::placeholder,
+.admin-editor-modal textarea::placeholder {
+  color: #94a3b8;
+}
+
+.admin-editor-modal input:focus,
+.admin-editor-modal textarea:focus,
+.admin-editor-modal select:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 3px rgb(59 130 246 / 18%);
+}
+
+html.dark .admin-editor-modal {
+  border-color: #29477f;
+  background-color: #081226;
+  color: #f1f5f9;
+  color-scheme: dark;
+}
+
+html.dark .admin-editor-modal .course-editor-header {
+  background-color: #081226;
+  border-color: #25344f;
+}
+
+html.dark .admin-editor-modal h3,
+html.dark .admin-editor-modal label {
+  color: #f1f5f9;
+}
+
+html.dark .admin-editor-modal input,
+html.dark .admin-editor-modal textarea,
+html.dark .admin-editor-modal select {
+  border-color: #344564;
+  background-color: #091327;
+  color: #f1f5f9;
 }

@@ -11,6 +11,10 @@ import studentRouter from "./router/student.route.js";
 import enrollmentRouter from "./router/enrollment.route.js";
 import progressRouter from "./router/progress.route.js"
 import publicRouter from "./router/public.route.js";
+import path from "node:path";
+import fs from "node:fs";
+import { fileURLToPath } from "node:url";
+
 const app = express();
 
 const allowedOrigins = (process.env.CLIENT_URL || "http://localhost:5500")
@@ -48,7 +52,7 @@ app.use(
     cookie: {
       httpOnly: true, // JavaScript in the browser can't read this cookie
       secure: process.env.NODE_ENV === "production", // Only send over HTTPS when live
-      sameSite: "lax", // Limits sending the cookie from other websites
+      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
       maxAge: 14 * 24 * 60 * 60 * 1000,  // Cookie lives 14 days (in MILLISECONDS)
     },
   }),
@@ -63,5 +67,17 @@ app.use("/api/enrollments",enrollmentRouter);
 app.use("/api/progress", progressRouter);
 app.use("/api/students", studentRouter);
 app.use("/api/public", publicRouter);
+
+const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.resolve(currentDirectory, "../../client/dist");
+
+if (process.env.NODE_ENV === "production" && fs.existsSync(clientDist)) {
+  app.use(express.static(clientDist));
+
+  app.get("/{*splat}", (req, res, next) => {
+    if (req.path.startsWith("/api/")) return next();
+    res.sendFile(path.join(clientDist, "index.html"));
+  });
+}
 
 export default app;

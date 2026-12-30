@@ -15,7 +15,7 @@ const ProtectedRoute = ({ allowedRole }) => {
   }
 
   if (!user) {
-    return <Navigate to="/" replace />;
+    return <Navigate to="/login" replace />;
   }
 
   if (allowedRole && user.role !== allowedRole) {

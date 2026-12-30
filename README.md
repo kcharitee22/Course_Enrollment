@@ -27,3 +27,16 @@ client and an Express/MongoDB API.
 - `client/src/context`: authentication and theme state.
 - `server/src/controllers` and `server/src/router`: course, enrollment, module,
   lesson, progress, and public summary endpoints.
+
+## Production setup
+
+1. Create MongoDB databases for application data and Express sessions.
+2. Set `MONGODB_URI`, `MONGODB_URI1`, `SESSION_SECRET`, `CLIENT_URL`, and
+   `NODE_ENV=production` on the server.
+3. Build the React client with `npm --prefix client run build`.
+4. Start the API with `npm --prefix server start`.
+
+When `NODE_ENV=production`, the Express server serves `client/dist` and the
+React routes as a single deployment. For separate frontend and API hosts,
+set `VITE_API_URL` before the client build and add every frontend origin to
+`CLIENT_URL` as a comma-separated list.

@@ -1,7 +1,25 @@
-
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import api from "../api/axios";
+import { Input } from "../components/ui/Input";
+import { Textarea } from "../components/ui/Textarea";
+import { Select } from "../components/ui/Select";
+import { Badge } from "../components/ui/Badge";
+import { Table, TableBody, TableCell, TableHeader, TableRow } from "../components/ui/Table";
+import { Modal } from "../components/ui/Modal";
+import {
+  BookOpen,
+  Code2,
+  FileText,
+  GraduationCap,
+  Lightbulb,
+  List,
+  Plus,
+  Tags,
+  UserRound,
+  UsersRound,
+  X,
+} from "lucide-react";
 
 const emptyForm = {
   title: "",
@@ -24,15 +42,13 @@ const CourseManagement = () => {
   const [editingId, setEditingId] = useState(null);
   const [formData, setFormData] = useState(emptyForm);
   const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState(null);
 
-  // Retrieve courses from MongoDB through Express.
   const fetchCourses = async () => {
     try {
       setLoading(true);
       setError("");
-
       const response = await api.get("/courses");
-
       setCourses(response.data.courses ?? []);
     } catch (error) {
       setError(
@@ -76,7 +92,6 @@ const CourseManagement = () => {
     };
   }, []);
 
-  // Update form values when the administrator types.
   const handleChange = (event) => {
     const { name, value } = event.target;
 
@@ -86,7 +101,6 @@ const CourseManagement = () => {
     }));
   };
 
-  // Prepare the form for creating a course.
   const handleCreate = () => {
     setEditingId(null);
     setFormData(emptyForm);
@@ -95,7 +109,6 @@ const CourseManagement = () => {
     setShowForm(true);
   };
 
-  // Prepare the form for editing an existing course.
   const handleEdit = (course) => {
     setEditingId(course._id);
 
@@ -115,7 +128,6 @@ const CourseManagement = () => {
     setShowForm(true);
   };
 
-  // Create or update a course.
   const handleSubmit = async (event) => {
     event.preventDefault();
 
@@ -161,7 +173,6 @@ const CourseManagement = () => {
     }
   };
 
-  // Permanently delete a course and its related student data.
   const handleDelete = async (courseId) => {
     const confirmed = window.confirm(
       "Permanently delete this course, including its modules, lessons, enrollments, and student progress? This cannot be undone."
@@ -169,10 +180,11 @@ const CourseManagement = () => {
 
     if (!confirmed) return;
 
-    try {
-      setError("");
-      setMessage("");
+    setDeletingId(courseId);
+    setError("");
+    setMessage("");
 
+    try {
       await api.delete(`/courses/${courseId}`);
 
       setMessage("Course and all related data deleted successfully.");
@@ -183,6 +195,8 @@ const CourseManagement = () => {
         error.response?.data?.message ||
         "Unable to delete course."
       );
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -193,32 +207,227 @@ const CourseManagement = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100">
+    <div className="page-container space-y-8">
+
+      {/* Course form modal */}
+      {showForm && (
+        <Modal
+          isOpen={showForm}
+          onClose={closeForm}
+          title={editingId ? "Edit Course" : "Create New Course"}
+          wide
+          className="admin-editor-modal"
+          titleIcon={<GraduationCap className="h-10 w-10 text-sky-500" aria-hidden="true" />}
+        >
+          <form onSubmit={handleSubmit} className="space-y-4">
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 md:grid-cols-2">
+
+              <div>
+                <label htmlFor="title" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <BookOpen className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                  Course Title
+                </label>
+                <Input
+                  id="title"
+                  name="title"
+                  value={formData.title}
+                  onChange={handleChange}
+                  required
+                  placeholder="Enter course title"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="code" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <Code2 className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                  Course Code
+                </label>
+                <Input
+                  id="code"
+                  name="code"
+                  value={formData.code}
+                  onChange={handleChange}
+                  required
+                  placeholder="e.g. WEB101"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="instructor" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <UserRound className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                  Instructor
+                </label>
+                <Input
+                  id="instructor"
+                  name="instructor"
+                  value={formData.instructor}
+                  onChange={handleChange}
+                  placeholder="Instructor name"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="capacity" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                  <UsersRound className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                  Student Capacity
+                </label>
+                <Input
+                  id="capacity"
+                  name="capacity"
+                  type="number"
+                  value={formData.capacity}
+                  onChange={handleChange}
+                  min="1"
+                  required
+                  placeholder="30"
+                />
+              </div>
+
+            </div>
+
+            <div className="grid grid-cols-1 items-start gap-x-6 gap-y-4 md:grid-cols-2">
+            <div>
+              <label htmlFor="introduction" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                <List className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                Introduction
+              </label>
+              <Textarea
+                id="introduction"
+                name="introduction"
+                value={formData.introduction}
+                onChange={handleChange}
+                required
+                rows="2"
+                placeholder="Brief introduction to the course"
+              />
+            </div>
+
+            <div>
+              <label htmlFor="description" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                <FileText className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                Description
+              </label>
+              <Textarea
+                id="description"
+                name="description"
+                value={formData.description}
+                onChange={handleChange}
+                required
+                rows="2"
+                placeholder="Explain what students will learn..."
+              />
+            </div>
+
+            <div>
+              <label htmlFor="concepts" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                <Lightbulb className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                Concepts
+              </label>
+              <Textarea
+                id="concepts"
+                name="concepts"
+                value={formData.concepts}
+                onChange={handleChange}
+                rows="1"
+                placeholder="HTML, CSS, JavaScript (separate with commas)"
+              />
+              <p className="mt-1 text-xs text-slate-400">
+                Separate each concept with a comma.
+              </p>
+            </div>
+
+            <div>
+              <label htmlFor="status" className="mb-2 flex items-center gap-4 text-base font-semibold">
+                <Tags className="h-5 w-5 text-sky-500" aria-hidden="true" />
+                Course Status
+              </label>
+              <Select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                options={[
+                  { value: "draft", label: "Draft" },
+                  { value: "published", label: "Published" },
+                  ...(editingId ? [{ value: "archived", label: "Archived" }] : []),
+                ]}
+              />
+              {!editingId && (
+                <p className="mt-2 text-xs text-slate-400">
+                  Published courses are immediately visible to students for enrollment.
+                </p>
+              )}
+            </div>
+
+            </div>
+
+            <div className="flex flex-wrap gap-4 border-t border-slate-200 pt-4 dark:border-slate-700">
+              <button
+                type="submit"
+                disabled={saving}
+                className="inline-flex items-center gap-3 rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-lg shadow-blue-950/40 transition-colors hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {saving ? null : <Plus className="h-5 w-5" aria-hidden="true" />}
+                {saving
+                  ? "Saving..."
+                  : editingId
+                    ? "Update Course"
+                    : "Create Course"}
+              </button>
+
+              <button
+                type="button"
+                onClick={closeForm}
+                className="inline-flex items-center gap-3 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800"
+              >
+                <X className="h-5 w-5" aria-hidden="true" />
+                Cancel
+              </button>
+            </div>
+
+          </form>
+        </Modal>
+      )}
+
+      {/* Messages */}
+      {message && (
+        <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-5 py-4 text-sm text-emerald-800 shadow-sm dark:border-emerald-900/30 dark:bg-emerald-900/10 dark:text-emerald-300">
+          {message}
+        </div>
+      )}
+
+      {error && (
+        <div className="rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800 shadow-sm dark:border-red-900/30 dark:bg-red-900/10 dark:text-red-300">
+          {error}
+        </div>
+      )}
 
       {/* Page Header */}
-      <header className="bg-slate-950 text-white px-6 py-5">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <header className="relative overflow-hidden rounded-3xl hero-gradient px-6 py-8 text-white shadow-xl shadow-slate-900/10">
+        <div className="pointer-events-none absolute -right-12 -top-24 h-64 w-64 rounded-full bg-orange-500/15 blur-3xl" />
+        <div className="relative z-10 max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
 
           <div>
             <Link
               to="/admin"
-              className="text-orange-400 text-sm hover:text-orange-300"
+              className="text-orange-300 text-sm hover:text-orange-200 transition"
             >
               ← Back to Dashboard
             </Link>
 
-            <h1 className="text-2xl font-bold mt-2">
+            <h1 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">
               Course Management
             </h1>
 
-            <p className="text-slate-400 text-sm mt-1">
+            <p className="text-slate-300 text-sm mt-1">
               Create and manage your learning courses.
             </p>
           </div>
 
           <button
             onClick={handleCreate}
-            className="bg-orange-500 hover:bg-orange-600 px-5 py-3 rounded-lg font-semibold transition"
+            className="relative rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-6 py-3 font-semibold text-white shadow-lg shadow-orange-500/25 transition-all hover:-translate-y-0.5 hover:shadow-orange-500/30"
           >
             + Create Course
           </button>
@@ -226,318 +435,93 @@ const CourseManagement = () => {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto p-6">
-
-        {/* Messages */}
-        {message && (
-          <div className="bg-green-100 text-green-700 p-4 rounded-lg mb-5">
-            {message}
-          </div>
-        )}
-
-        {error && (
-          <div className="bg-red-100 text-red-700 p-4 rounded-lg mb-5">
-            {error}
-          </div>
-        )}
-
-        {/* Course Form */}
-        {showForm && (
-          <section className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 mb-8">
-
-            <div className="flex justify-between items-center mb-6">
-              <h2 className="text-xl font-bold text-slate-900">
-                {editingId ? "Edit Course" : "Create New Course"}
-              </h2>
-
-              <button
-                type="button"
-                onClick={closeForm}
-                className="text-slate-500 hover:text-red-600 text-xl"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleSubmit} className="space-y-5">
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Course Title
-                  </label>
-
-                  <input
-                    type="text"
-                    name="title"
-                    value={formData.title}
-                    onChange={handleChange}
-                    required
-                    className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    placeholder="Enter course title"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Course Code
-                  </label>
-
-                  <input
-                    type="text"
-                    name="code"
-                    value={formData.code}
-                    onChange={handleChange}
-                    required
-                    className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    placeholder="e.g. WEB101"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Instructor
-                  </label>
-
-                  <input
-                    type="text"
-                    name="instructor"
-                    value={formData.instructor}
-                    onChange={handleChange}
-                    className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                    placeholder="Instructor name"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-sm font-semibold mb-2">
-                    Student Capacity
-                  </label>
-
-                  <input
-                    type="number"
-                    name="capacity"
-                    value={formData.capacity}
-                    onChange={handleChange}
-                    min="1"
-                    required
-                    className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  />
-                </div>
-
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">
-                  Introduction
-                </label>
-
-                <textarea
-                  name="introduction"
-                  value={formData.introduction}
-                  onChange={handleChange}
-                  required
-                  rows="2"
-                  className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  placeholder="Brief introduction to the course"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">
-                  Description
-                </label>
-
-                <textarea
-                  name="description"
-                  value={formData.description}
-                  onChange={handleChange}
-                  required
-                  rows="4"
-                  className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  placeholder="Explain what students will learn..."
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">
-                  Concepts
-                </label>
-
-                <textarea
-                  name="concepts"
-                  value={formData.concepts}
-                  onChange={handleChange}
-                  rows="3"
-                  className="w-full border border-slate-300 rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-orange-500"
-                  placeholder="HTML, CSS, JavaScript (separate with commas)"
-                />
-
-                <p className="text-xs text-slate-500 mt-1">
-                  Separate each concept with a comma.
-                </p>
-              </div>
-
-              <div>
-                <label className="block text-sm font-semibold mb-2">
-                  Course Status
-                </label>
-
-                <select
-                  name="status"
-                  value={formData.status}
-                  onChange={handleChange}
-                  className="w-full border border-slate-300 rounded-lg p-3 bg-white"
-                >
-                  <option value="draft">Draft</option>
-                  <option value="published">Published</option>
-                  {editingId && (
-                    <option value="archived">Archived</option>
-                  )}
-                </select>
-                {!editingId && (
-                  <p className="mt-2 text-xs text-slate-500">
-                    Published courses are immediately visible to students for enrollment.
-                  </p>
-                )}
-              </div>
-
-              <div className="flex flex-wrap gap-3 pt-3">
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="bg-orange-500 hover:bg-orange-600 disabled:opacity-50 text-white px-6 py-3 rounded-lg font-semibold"
-                >
-                  {saving
-                    ? "Saving..."
-                    : editingId
-                      ? "Update Course"
-                      : "Create Course"}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={closeForm}
-                  className="bg-slate-200 hover:bg-slate-300 text-slate-800 px-6 py-3 rounded-lg font-semibold"
-                >
-                  Cancel
-                </button>
-
-              </div>
-
-            </form>
-          </section>
-        )}
+      <main className="mx-auto max-w-7xl">
 
         {/* Course List */}
-        <section className="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
-
-          <div className="mb-6">
-            <h2 className="text-xl font-bold text-slate-900">
-              All Courses
-            </h2>
-
-            <p className="text-slate-500 text-sm mt-1">
-              {courses.length} course(s) found.
-            </p>
+        <section className="rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-700 dark:bg-slate-900">
+          <div className="px-6 py-6 border-b border-slate-200/60 dark:border-slate-700">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">
+                  All Courses
+                </h2>
+                <p className="text-slate-500 text-sm mt-1 dark:text-slate-400">
+                  {courses.length} course(s) found.
+                </p>
+              </div>
+            </div>
           </div>
 
           {loading ? (
-            <p className="text-slate-500 py-6">
-              Loading courses...
-            </p>
+            <div className="p-8 text-center">
+              <div className="inline-block animate-pulse rounded-full h-8 w-8 bg-orange-500 mb-3" />
+              <p className="text-slate-500">Loading courses...</p>
+            </div>
           ) : courses.length === 0 ? (
-            <div className="text-center py-12">
-              <p className="text-slate-500 mb-4">
+            <div className="p-12 text-center">
+              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-slate-100 text-slate-400 mx-auto mb-4">
+                <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 6.253v13m0-13C10.832 8.068 9.246 9.141 7 10c-2.257.86-3.527 2.127-3.527 3.527 0 1.401 1.27 2.53 2.827 3.141 1.557.602 3.176.773 4.722.773 1.545 0 3.165-.171 4.722-.773 1.557-.602 2.827-1.74 2.827-3.141 0-1.4-1.27-2.667-3.527-3.527.549-0.857 1.454-1.58 2.438-1.952M15 10a3 3 0 11-6 0 3 3 0 016 0zm6 2.5a1.5 1.5 0 11-3 0 1.5 1.5 0 013 0z" /></svg>
+              </div>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100">
                 No courses available yet.
-              </p>
-
+              </h3>
               <button
                 onClick={handleCreate}
-                className="text-orange-600 font-semibold hover:underline"
+                className="mt-4 inline-block rounded-xl bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:-translate-y-0.5 hover:shadow-orange-500/30"
               >
                 Create your first course
               </button>
             </div>
           ) : (
             <div className="overflow-x-auto">
-
-              <table className="w-full text-left">
-
-                <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 text-sm">
-                    <th className="py-3 pr-4">Course</th>
-                    <th className="py-3 pr-4">Code</th>
-                    <th className="py-3 pr-4">Instructor</th>
-                    <th className="py-3 pr-4">Status</th>
-                    <th className="py-3">Actions</th>
-                  </tr>
-                </thead>
-
-                <tbody>
+              <Table>
+                <TableHeader>
+                  <TableCell className="px-5 py-4">Course</TableCell>
+                  <TableCell className="px-5 py-4">Code</TableCell>
+                  <TableCell className="px-5 py-4">Instructor</TableCell>
+                  <TableCell className="px-5 py-4">Status</TableCell>
+                  <TableCell className="px-5 py-4">Actions</TableCell>
+                </TableHeader>
+                <TableBody>
                   {courses.map((course) => (
-                    <tr
-                      key={course._id}
-                      className="border-b border-slate-100"
-                    >
-                      <td className="py-4 pr-4 font-semibold text-slate-800">
-                        {course.title}
-                      </td>
-
-                      <td className="py-4 pr-4 text-slate-600">
-                        {course.code}
-                      </td>
-
-                      <td className="py-4 pr-4 text-slate-600">
-                        {course.instructor || "Not assigned"}
-                      </td>
-
-                      <td className="py-4 pr-4">
-                        <span
-                          className={`text-xs font-semibold px-3 py-1 rounded-full ${
-                            course.status === "published"
-                              ? "bg-green-100 text-green-700"
-                              : course.status === "archived"
-                                ? "bg-slate-200 text-slate-600"
-                                : "bg-yellow-100 text-yellow-700"
-                          }`}
+                    <TableRow key={course._id}>
+                      <TableCell className="px-5 py-5 font-semibold text-slate-800 dark:text-slate-100">{course.title}</TableCell>
+                      <TableCell className="px-5 py-5 text-slate-600 dark:text-slate-400">{course.code}</TableCell>
+                      <TableCell className="px-5 py-5 text-slate-600 dark:text-slate-400">{course.instructor || "Not assigned"}</TableCell>
+                      <TableCell className="px-5 py-5">
+                        <Badge
+                          variant={course.status === "published" ? "published" : course.status === "archived" ? "archived" : "draft"}
                         >
                           {course.status}
-                        </span>
-                      </td>
-
-                      <td className="py-4">
-                        <div className="flex gap-3">
-
+                        </Badge>
+                      </TableCell>
+                      <TableCell className="px-5 py-5">
+                        <div className="flex gap-2">
                           <button
                             onClick={() => handleEdit(course)}
-                            className="text-blue-600 hover:text-blue-800 font-semibold text-sm"
+                            className="text-orange-600 hover:text-orange-700 font-medium text-sm transition dark:text-orange-400 dark:hover:text-orange-300"
                           >
                             Edit
                           </button>
-
                           <button
                             onClick={() => handleDelete(course._id)}
-                            className="text-red-600 hover:text-red-800 font-semibold text-sm"
+                            disabled={deletingId === course._id}
+                            className="text-red-600 hover:text-red-700 font-medium text-sm transition disabled:opacity-60 disabled:cursor-not-allowed dark:text-red-400 dark:hover:text-red-300"
                           >
-                            Delete
+                            {deletingId === course._id ? "Deleting..." : "Delete"}
                           </button>
-
                         </div>
-                      </td>
-                    </tr>
+                      </TableCell>
+                    </TableRow>
                   ))}
-                </tbody>
-
-              </table>
+                </TableBody>
+              </Table>
             </div>
           )}
-
         </section>
 
       </main>
+
     </div>
   );
 };
